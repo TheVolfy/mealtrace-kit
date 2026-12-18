@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mealtrace-kit"
+version = "0.2.0"
+description = "Inspect meal estimates, adjust portions and compare nutrition and token usage."
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+authors = [{name = "Georgiy Riabushkin"}]
+
+[project.optional-dependencies]
+vision = ["openai>=2.13,<3", "Pillow>=10"]
+
+[tool.setuptools]
+packages = ["mealtrace"]
