@@ -1,6 +1,36 @@
-# MealTrace Kit
+# MealTrace Kit � 0.5.0
 
 A Python toolkit for checking meal estimates. Keep portion weights separate from nutrients per 100 g, inspect the source of each value, and compare estimated meals with weighed references.
+
+## Compare two saved runs in a minute
+
+From a repository checkout run these commands to reproduce four synthetic examples on Python 3.10+ without credentials.
+
+```bash
+python -m pip install .
+mealtrace benchmark examples --csv report.csv
+mealtrace compare baseline candidate --dataset examples
+```
+
+The example intentionally includes a wrong ingredient with the right nutrient totals. The baseline misses one meal entirely and repeats a portion in another. Inspect failure_rate, partial_count and the per-trial metrics together. The example uses fabricated nutrient values, latency and usage to test the software. For historical measurements see the separate pilot below.
+
+## Changes in 0.5.0
+
+- Duplicate rows with the same normalized name, portion and per-100 g nutrients count once. Inspect meal.issues for duplicate, clarify and invalid entries with one-based row numbers. Explicitly pass duplicates="keep" for repeated identical portions or "error" to reject them. Near duplicates require review.
+- A partially valid response keeps usable rows. Totals exclude rejected entries. Check meal.warnings before displaying totals. Clarify and ResponseError carry usage when the service returned it.
+- Three recognition modes cover complete meals, explicit ingredient lists and package labels. The label mode requires complete nutrition facts and rejects estimates.
+- Offline evaluation, optional network adapters, async execution and CLI commands share the same Python core. See [evaluation and data sources](GUIDE.md).
+
+```python
+from mealtrace import MealAnalyzer
+
+analyzer = MealAnalyzer(model="gpt-5.4-mini", language="en")
+meal = analyzer.analyze(text="150 g cooked rice", mode="ingredients")
+print(meal.calories, meal.protein, meal.confidence, meal.warnings)
+# Within an async function, use await analyzer.analyze_async("lunch.jpg")
+```
+
+This example needs the vision extra and makes a billable request. The async method runs the synchronous client in a worker thread. Cancelling an await does not cancel an in-flight API call.
 
 ## Try it offline
 
@@ -42,7 +72,7 @@ Use `from_items(rows, lookup=...)` or pass the same lookup to `analyze`. Each ro
 
 The meal-2.0 adapter supports language="en" or "ru" for food names. Single foods can use a lookup. Mixed dishes and package results skip it. The optional basis_g field describes the mass behind the nutrient figures, independently of the portion weight. For example, 150 kcal per 50 g becomes 300 kcal per 100 g. Legacy rows default to 100 g. Positive subgram quantities are accepted.
 
-Food.identity and Food.weight are separate qualitative estimates. Low identity raises mealtrace.vision.Clarify. Inspect Food.warnings for recipe_uncertain, lookup_unverified and check_energy. A rough 4/9/4 energy comparison flags differences above both 25 kcal and 25% per 100 g. These are review heuristics. Ingredient mass is checked with a one-gram rounding tolerance. A database candidate must have matching name tokens if named, plausible energy and similar nutrients. Exceptions in the optional lookup preserve the original estimate.
+Food.identity and Food.weight are separate qualitative estimates. Uncertain rows appear in Meal.issues. When all rows need review the adapter raises mealtrace.vision.Clarify. Inspect Food.warnings for recipe_uncertain, lookup_unverified and check_energy. A rough 4/9/4 energy comparison flags differences above both 25 kcal and 25% per 100 g. These are review heuristics. Ingredient mass is checked with a one-gram rounding tolerance. A database candidate must have matching name tokens if named, plausible energy and similar nutrients. Exceptions in the optional lookup preserve the original estimate.
 
 Meal.energy_range() returns lower and upper kcal estimates from portion bounds alone, or None without bounds. The bounds have no calibrated probability. A supplied weight fixes both bounds. Review package portions before recording them.
 

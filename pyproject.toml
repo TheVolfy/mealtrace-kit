@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mealtrace-kit"
-version = "0.2.0"
+version = "0.5.0"
 description = "Inspect meal estimates, adjust portions and compare nutrition and token usage."
 requires-python = ">=3.10"
 license = "MIT"
@@ -16,3 +16,6 @@ vision = ["openai>=2.13,<3", "Pillow>=10"]
 
 [tool.setuptools]
 packages = ["mealtrace"]
+
+[project.scripts]
+mealtrace = "mealtrace.cli:main"
